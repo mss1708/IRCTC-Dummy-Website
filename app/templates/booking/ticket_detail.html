@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket Details - IRCTC{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card ticket-details">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <h4><i class="fas fa-ticket-alt"></i> Electronic Reservation Slip (ERS)</h4>
+                        <h5>PNR: {{ booking.pnr }}</h5>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6>Train Details</h6>
+                            <table class="table table-sm">
+                                <tr>
+                                    <td>Train Number:</td>
+                                    <td><strong>{{ booking.train.train_number }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Train Name:</td>
+                                    <td><strong>{{ booking.train.train_name }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Date of Journey:</td>
+                                    <td><strong>{{ booking.journey_date.strftime('%d-%m-%Y (%A)') }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Class:</td>
+                                    <td><strong>{{ booking.class_name }}</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Journey Details</h6>
+                            <table class="table table-sm">
+                                <tr>
+                                    <td>From:</td>
+                                    <td><strong>{{ booking.train.source_station.station_name }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Departure:</td>
+                                    <td><strong>{{ booking.train.departure_time.strftime('%H:%M') }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>To:</td>
+                                    <td><strong>{{ booking.train.destination_station.station_name }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Arrival:</td>
+                                    <td><strong>{{ booking.train.arrival_time.strftime('%H:%M') }}</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6>Passenger Details</h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Name</th>
+                                        <th>Age</th>
+                                        <th>Gender</th>
+                                        <th>Berth/Seat No.</th>
+                                        <th>Current Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for passenger in booking.passengers %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>{{ passenger.name }}</td>
+                                        <td>{{ passenger.age }}</td>
+                                        <td>{{ passenger.gender }}</td>
+                                        <td>{{ passenger.seat_number or 'Not Assigned' }}</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if booking.status == 'Confirmed' else 'warning' }}">
+                                                {{ booking.status }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h6>Booking Details</h6>
+                            <table class="table table-sm">
+                                <tr>
+                                    <td>Booking Date:</td>
+                                    <td><strong>{{ booking.booking_date.strftime('%d-%m-%Y %H:%M') }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Total Fare:</td>
+                                    <td><strong>₹{{ booking.total_fare }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Payment Status:</td>
+                                    <td><strong class="text-success">{{ booking.payment_status }}</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Contact Details</h6>
+                            <table class="table table-sm">
+                                <tr>
+                                    <td>Mobile:</td>
+                                    <td><strong>{{ booking.user.phone }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Email:</td>
+                                    <td><strong>{{ booking.user.email }}</strong></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="text-center">
+                        <div class="btn-group">
+                            <button class="btn btn-primary" onclick="window.print()">
+                                <i class="fas fa-print"></i> Print Ticket
+                            </button>
+                            {% if booking.can_cancel() %}
+                            <a href="{{ url_for('booking.cancel_booking', pnr=booking.pnr) }}" 
+                               class="btn btn-danger"
+                               onclick="return confirm('Are you sure you want to cancel this booking?')">
+                                <i class="fas fa-times"></i> Cancel Booking
+                            </a>
+                            {% endif %}
+                            <a href="{{ url_for('main.my_bookings') }}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back to Bookings
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
